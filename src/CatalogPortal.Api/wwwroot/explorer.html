@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>CatalogPortal — ASP.NET Core Minimal API Explorer</title>
+<style>
+  body{margin:0;background:#0b1020;color:#eef2ff;font-family:-apple-system,BlinkMacSystemFont,sans-serif;padding:24px 32px}
+  header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+  .ep{background:#131b31;border:1px solid #233055;border-radius:12px;padding:14px 16px;margin-bottom:12px}
+  .get{background:#0284c7;color:#fff;padding:3px 9px;border-radius:6px;font-size:12px;font-weight:700;margin-right:8px}
+  .post{background:#10b981;color:#fff;padding:3px 9px;border-radius:6px;font-size:12px;font-weight:700;margin-right:8px}
+  pre{background:#080c18;border:1px solid #1e293b;border-radius:10px;padding:12px;color:#a5b4fc;font-size:12px;overflow:auto;max-height:190px}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 style="margin:0;font-size:22px">CatalogPortal Minimal API <span style="color:#10b981;font-size:14px">v1.0 · C# / .NET</span></h1>
+    <span style="color:#94a3b8;font-size:13px">Live ASP.NET Core Minimal API + Parameterized SQLite JSON Responses</span>
+  </div>
+  <a href="/" style="color:#a5b4fc;text-decoration:none;font-size:13px">← Back to Portal Console</a>
+</header>
+<div class="ep"><span class="get">GET</span><b>/api/summary</b> — Executive KPI Aggregation<pre id="outSum">Loading...</pre></div>
+<div class="ep"><span class="get">GET</span><b>/api/catalog</b> — Enterprise SQL Service Catalog<pre id="outCat">Loading...</pre></div>
+<div class="ep"><span class="get">GET</span><b>/api/staff</b> — IT Department Staff Directory<pre id="outStf">Loading...</pre></div>
+<div class="ep"><span class="post">POST</span><b>/api/catalog</b> · <span class="post">POST</span><b>/api/staff</b> — Atomic SQLite ON CONFLICT Upsert Endpoints</div>
+<script>
+Promise.all([
+  fetch('/api/summary').then(r=>r.json()),
+  fetch('/api/catalog').then(r=>r.json()),
+  fetch('/api/staff').then(r=>r.json())
+]).then(([s,c,st])=>{
+  document.getElementById('outSum').textContent=JSON.stringify(s,null,2);
+  document.getElementById('outCat').textContent=JSON.stringify(c,null,2);
+  document.getElementById('outStf').textContent=JSON.stringify(st,null,2);
+});
+</script>
+</body>
+</html>

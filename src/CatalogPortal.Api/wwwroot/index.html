@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>CatalogPortal — Enterprise Service Catalog & IT Directory</title>
+<style>
+  :root{--bg:#0b1020;--card:#131b31;--line:#233055;--txt:#eef2ff;--sub:#94a3b8;--acc:#6366f1;--ok:#10b981}
+  *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+  body{margin:0;background:var(--bg);color:var(--txt);padding:24px 32px}
+  header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+  h1{margin:0;font-size:23px}
+  .pills button{background:var(--card);color:var(--txt);border:1px solid var(--line);padding:8px 13px;border-radius:8px;cursor:pointer;font-weight:600;margin-left:5px}
+  .pills button.active{background:var(--acc);border-color:var(--acc)}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px 17px}
+  .lbl{color:var(--sub);font-size:11px;text-transform:uppercase;letter-spacing:.6px}
+  .val{font-size:25px;font-weight:700;margin-top:6px}
+  .grid{display:grid;grid-template-columns:1.55fr 1fr;gap:14px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;color:var(--sub);padding:9px 7px;border-bottom:1px solid var(--line)}
+  td{padding:11px 7px;border-bottom:1px solid #1a2442}
+  .tag{padding:3px 8px;border-radius:99px;font-size:11px;font-weight:700;background:rgba(16,185,129,.16);color:var(--ok)}
+  input{width:100%;background:#0d1428;border:1px solid var(--line);color:var(--txt);padding:9px 12px;border-radius:8px;margin-bottom:14px}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>CatalogPortal <span style="color:#818cf8">ASP.NET Core</span></h1>
+    <span style="color:var(--sub);font-size:13px">Enterprise Service Catalog & IT Staff Directory · Parameterized SQLite</span>
+  </div>
+  <div class="pills" id="divs">
+    <button class="active" onclick="load('')">All</button>
+    <button onclick="load('Database & APEX')">Database & APEX</button>
+    <button onclick="load('Software Office')">Software Office</button>
+    <button onclick="load('IT Infrastructure')">IT Infrastructure</button>
+    <a href="/explorer.html" style="color:#a5b4fc;margin-left:10px;font-size:13px;text-decoration:none">REST Explorer →</a>
+  </div>
+</header>
+<div class="kpis" id="kpis"></div>
+<input id="q" placeholder="Filter services or IT staff by keyword, code, or role..." oninput="load(cur)" />
+<div class="grid">
+  <div class="card">
+    <h3 style="margin:0 0 10px">Enterprise Software & Service Catalog</h3>
+    <table>
+      <thead><tr><th>Code / Service</th><th>Division</th><th>Lead</th><th>Monthly</th><th>SLA</th></tr></thead>
+      <tbody id="svc"></tbody>
+    </table>
+  </div>
+  <div class="card">
+    <h3 style="margin:0 0 10px">IT Department Staff Directory</h3>
+    <table>
+      <thead><tr><th>Staff / Role</th><th>Department</th><th>Status</th></tr></thead>
+      <tbody id="stf"></tbody>
+    </table>
+  </div>
+</div>
+<script>
+let cur='';
+async function load(d){
+  cur=d;
+  document.querySelectorAll('#divs button').forEach(b=>b.classList.toggle('active',b.textContent===(d||'All')));
+  const q=encodeURIComponent(document.getElementById('q').value||''),dp=encodeURIComponent(d);
+  const [s,cat,st]=await Promise.all([
+    fetch('/api/summary').then(r=>r.json()),
+    fetch(`/api/catalog?division=${dp}&query=${q}`).then(r=>r.json()),
+    fetch(`/api/staff?department=${dp}&query=${q}`).then(r=>r.json())
+  ]);
+  document.getElementById('kpis').innerHTML=`
+    <div class="card"><div class="lbl">Catalog Services</div><div class="val">${s.totalServices}</div></div>
+    <div class="card"><div class="lbl">Active IT Staff</div><div class="val">${s.activeStaff} <span style="font-size:14px;color:#818cf8">(${s.departmentCount} Depts)</span></div></div>
+    <div class="card"><div class="lbl">Monthly Run-Rate</div><div class="val" style="color:#10b981">$${s.monthlyRunRateUsd.toLocaleString()}</div></div>
+    <div class="card"><div class="lbl">Avg Target SLA</div><div class="val">${s.averageSlaPct}%</div></div>`;
+  document.getElementById('svc').innerHTML=cat.map(x=>`<tr>
+    <td><b>${x.serviceCode}</b><div style="color:#94a3b8;font-size:11px">${x.title}</div></td>
+    <td>${x.division}</td><td><b>${x.ownerStaffCode}</b></td>
+    <td style="color:#10b981;font-weight:700">$${x.monthlyCostUsd.toFixed(2)}</td>
+    <td><span class="tag">${x.slaTargetPct}%</span></td></tr>`).join('');
+  document.getElementById('stf').innerHTML=st.map(p=>`<tr>
+    <td><b>${p.fullName}</b><div style="color:#94a3b8;font-size:11px">${p.staffCode} · ${p.roleTitle}</div></td>
+    <td>${p.department}</td><td><span class="tag">${p.isActive?'ACTIVE':'OFF'}</span></td></tr>`).join('');
+}
+load('');
+</script>
+</body>
+</html>
