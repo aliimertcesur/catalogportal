@@ -1,0 +1,26 @@
+name: .NET CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    name: Build & xUnit Test (.NET 11)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "11.0.x"
+
+      - name: Restore dependencies
+        run: dotnet restore tests/CatalogPortal.Tests/CatalogPortal.Tests.csproj
+
+      - name: Build & Run xUnit Suite
+        run: dotnet test tests/CatalogPortal.Tests/CatalogPortal.Tests.csproj --configuration Release --verbosity normal
